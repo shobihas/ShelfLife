@@ -1,0 +1,10 @@
+.filters { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.filters label { display: flex; flex-direction: column; gap: 4px; font-size: 0.875rem; }
+.filters input, .filters select { padding: 0.35rem 0.5rem; border: 1px solid #ccc; border-radius: 4px; }
+.table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.table th { text-align: left; padding: 0.5rem 0.75rem; background: #f7fafc; border-bottom: 2px solid #e2e8f0; font-weight: 600; }
+.table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid #e2e8f0; }
+.table tr:hover td { background: #f7fafc; }
+.note { margin-top: 1rem; font-size: 0.875rem; color: #744210; background: #fefcbf; padding: 0.5rem 0.75rem; border-radius: 4px; }
+.error { color: #c53030; }
+.empty { color: #718096; }

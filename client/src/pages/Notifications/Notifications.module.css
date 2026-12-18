@@ -1,0 +1,16 @@
+.header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+.header h2 { margin: 0; display: flex; align-items: center; gap: 0.5rem; }
+.badge { background: #e53e3e; color: #fff; font-size: 0.75rem; border-radius: 999px; padding: 2px 8px; font-weight: 600; }
+.markAllBtn { margin-left: auto; padding: 0.3rem 0.75rem; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; font-size: 0.875rem; background: #fff; }
+.markAllBtn:hover { background: #f7fafc; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.item { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; border-radius: 6px; border: 1px solid #e2e8f0; }
+.unread { background: #fffbeb; border-color: #f6e05e; }
+.read { background: #fff; opacity: 0.65; }
+.itemContent { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.type { font-size: 0.8rem; }
+.date { font-size: 0.8rem; color: #718096; }
+.readBtn { padding: 0.25rem 0.6rem; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.75rem; cursor: pointer; background: #fff; white-space: nowrap; }
+.readBtn:hover { background: #f7fafc; }
+.error { color: #c53030; }
+.empty { color: #718096; }

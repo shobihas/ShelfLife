@@ -1,0 +1,15 @@
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.header h2 { margin: 0; }
+.addBtn { background: #1a7a4a; color: #fff; border: none; padding: 0.4rem 1rem; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
+.filters { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; }
+.filters select { padding: 0.35rem 0.5rem; border: 1px solid #ccc; border-radius: 4px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+.card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem; background: #fff; display: flex; flex-direction: column; gap: 0.4rem; }
+.cardTop { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+.meta { margin: 0; font-size: 0.8rem; color: #555; }
+.actions { display: flex; gap: 0.4rem; margin-top: 0.5rem; }
+.actions button { flex: 1; padding: 0.3rem; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; font-size: 0.8rem; background: #fff; }
+.actions button:hover { background: #f7fafc; }
+.deleteBtn { color: #c53030 !important; border-color: #feb2b2 !important; }
+.error { color: #c53030; }
+.empty { color: #718096; }
