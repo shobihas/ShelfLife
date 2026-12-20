@@ -9,7 +9,7 @@ A MERN-stack app that helps households and small grocery stores track food inven
 - **Consumption and waste logging** — Record how much of an item was consumed or wasted. Quantity is decremented atomically; a concurrent overdraft returns 409 instead of going negative.
 - **Waste report** — Aggregated by category and unit (units are never mixed). Shows quantity wasted and value wasted per group.
 - **Dashboard** — Date-range summary of food saved, food rescued (consumed while expiring soon), food wasted, and overall save rate. Excludes items without a price from money totals and reports how many were excluded.
-- **Daily expiry notifications** — A `node-cron` job runs at 07:00 UTC every day and creates in-app notifications for items expiring within the threshold or already expired. Notifications are deduplicated by a unique index on `(userId, itemId, notifDate)`.
+- **Daily expiry notifications** — A `node-cron` job runs at 08:00 UTC every day and creates in-app notifications for items expiring within the threshold or already expired. Notifications are deduplicated by a unique index on `(userId, itemId, notifDate)`.
 - **Session management** — JWT authentication (7-day tokens). Expired sessions are detected by an Axios response interceptor and redirect to the login page with a "Session expired" banner.
 - **Settings page** — Update the expiring-soon threshold (1–14 days). Email is shown read-only.
 - **Mobile responsive** — All pages respond at 600 px with stacking layouts and horizontally scrollable tables.
@@ -119,6 +119,16 @@ npm run seed --prefix server
 The script prints the expected dashboard totals so you can compare them to what the UI shows. It is idempotent — running it again deletes and recreates only the demo user's data; no other account is touched.
 
 > **Safety:** the script refuses to run when `NODE_ENV=production`.
+
+## Trigger notifications manually
+
+The notification job runs daily at 08:00 UTC while the server is running. To create today's notifications immediately:
+
+```bash
+npm run notify --prefix server
+```
+
+It checks every account in the database and is safe to run more than once: each item gets at most one notification per day.
 
 ## Running tests
 
