@@ -26,7 +26,7 @@ async function updateMe(req, res, next) {
     const user = await User.findByIdAndUpdate(
       req.userId,
       { expiringSoonDays },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     ).select('-passwordHash');
     if (!user) return res.status(404).json({ error: 'User not found' });
     res.json(user);

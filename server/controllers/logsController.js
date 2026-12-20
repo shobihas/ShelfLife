@@ -49,7 +49,7 @@ async function createLog(req, res, next) {
           },
         },
       }],
-      { new: true }
+      { returnDocument: 'after', updatePipeline: true }
     );
 
     if (!updated) {

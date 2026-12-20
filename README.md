@@ -18,9 +18,9 @@ A MERN-stack app that helps households and small grocery stores track food inven
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 18, Vite, React Router v6, CSS Modules |
+| Frontend | React 18, Vite 8, React Router v7, CSS Modules |
 | Backend | Node.js, Express 4 |
-| Database | MongoDB, Mongoose 8 |
+| Database | MongoDB, Mongoose 9 |
 | Auth | JWT (jsonwebtoken), bcryptjs |
 | Scheduler | node-cron |
 | Testing | Jest, Supertest, mongodb-memory-server |
@@ -79,7 +79,7 @@ ShelfLife/
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20.19+ or 22.12+
 - MongoDB (local or Atlas)
 
 ### Install dependencies
