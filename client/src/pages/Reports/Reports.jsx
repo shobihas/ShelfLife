@@ -49,6 +49,7 @@ export default function Reports() {
           {data.rows.length === 0 ? (
             <p className={styles.empty}>No wasted logs in this period.</p>
           ) : (
+            <div className={styles.tableWrapper}>
             <table className={styles.table}>
               <thead>
                 <tr>
@@ -71,6 +72,7 @@ export default function Reports() {
                 ))}
               </tbody>
             </table>
+            </div>
           )}
 
           {data.itemsExcluded > 0 && (

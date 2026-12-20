@@ -85,6 +85,16 @@ describe('runNotifierJob', () => {
     const notifs = await Notification.find({ userId });
     expect(notifs.length).toBe(0);
   });
+
+  it('zero-quantity items do not get notifications', async () => {
+    const item = await createItemWithExpiry(1, 'FinishedItem');
+    await Item.findByIdAndUpdate(item._id, { 'quantity.value': 0 });
+
+    await runNotifierJob();
+
+    const notifs = await Notification.find({ userId });
+    expect(notifs.length).toBe(0);
+  });
 });
 
 describe('GET /api/notifications', () => {

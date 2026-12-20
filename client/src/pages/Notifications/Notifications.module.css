@@ -14,3 +14,8 @@
 .readBtn:hover { background: #f7fafc; }
 .error { color: #c53030; }
 .empty { color: #718096; }
+
+@media (max-width: 600px) {
+  .item { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+  .readBtn { width: 100%; text-align: center; }
+}

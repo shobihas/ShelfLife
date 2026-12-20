@@ -20,7 +20,7 @@ async function runNotifierJob() {
     const userMap = new Map(users.map(u => [u._id.toString(), u.expiringSoonDays]));
 
     // Fetch all non-deleted items — only the fields we need
-    const items = await Item.find({ isDeleted: false }).select(
+    const items = await Item.find({ isDeleted: false, 'quantity.value': { $gt: 0 } }).select(
       'userId name expiryDate'
     );
 

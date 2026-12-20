@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import client from '../../api/client';
 import styles from './Modal.module.css';
 
-export default function LogForm({ item, onClose, onSaved }) {
+export default function LogForm({ item, onClose, onSaved, onConflict }) {
   const [type, setType] = useState('consumed');
   const [amount, setAmount] = useState('');
   const [error, setError] = useState('');
@@ -20,7 +20,12 @@ export default function LogForm({ item, onClose, onSaved }) {
       });
       onSaved();
     } catch (err) {
-      setError(err.response?.data?.error || 'Log failed');
+      if (err.response?.status === 409) {
+        setError('Not enough quantity remaining — the form has been updated with the latest amount.');
+        onConflict?.();
+      } else {
+        setError(err.response?.data?.error || 'Log failed');
+      }
     } finally {
       setSaving(false);
     }

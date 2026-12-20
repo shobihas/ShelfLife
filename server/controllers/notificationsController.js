@@ -18,7 +18,7 @@ async function markOneRead(req, res, next) {
     const notif = await Notification.findOneAndUpdate(
       { _id: req.params.id, userId: req.userId },
       { read: true },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!notif) return res.status(404).json({ error: 'Notification not found' });
     res.json(notif);

@@ -88,6 +88,66 @@ describe('POST /api/logs', () => {
     expect(res.status).toBe(409);
   });
 
+  it('rejects quantity.value below 0.001 with 400', async () => {
+    const res = await request(app)
+      .post('/api/logs')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ itemId, type: 'consumed', quantity: { value: 0.0001, unit: 'g' } });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/0\.001/);
+  });
+
+  it('rejects non-numeric quantity.value with 400', async () => {
+    const res = await request(app)
+      .post('/api/logs')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ itemId, type: 'consumed', quantity: { value: 'abc', unit: 'g' } });
+    expect(res.status).toBe(400);
+  });
+
+  it('three sequential 0.1 kg logs from 0.3 kg all succeed; fourth returns 409', async () => {
+    const expiryDate = (() => {
+      const d = new Date();
+      d.setUTCDate(d.getUTCDate() + 30);
+      return d.toISOString().slice(0, 10);
+    })();
+    const itemRes = await request(app)
+      .post('/api/items')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'FloatItem', category: 'pantry', quantity: { value: 0.3, unit: 'kg' }, expiryDate });
+    const floatId = itemRes.body._id;
+
+    const r1 = await request(app)
+      .post('/api/logs')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ itemId: floatId, type: 'consumed', quantity: { value: 0.1, unit: 'kg' } });
+    expect(r1.status).toBe(201);
+    const after1 = await request(app).get(`/api/items/${floatId}`).set('Authorization', `Bearer ${token}`);
+    expect(after1.body.quantity.value).toBeCloseTo(0.2, 9);
+
+    const r2 = await request(app)
+      .post('/api/logs')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ itemId: floatId, type: 'consumed', quantity: { value: 0.1, unit: 'kg' } });
+    expect(r2.status).toBe(201);
+    const after2 = await request(app).get(`/api/items/${floatId}`).set('Authorization', `Bearer ${token}`);
+    expect(after2.body.quantity.value).toBeCloseTo(0.1, 9);
+
+    const r3 = await request(app)
+      .post('/api/logs')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ itemId: floatId, type: 'consumed', quantity: { value: 0.1, unit: 'kg' } });
+    expect(r3.status).toBe(201);
+    const after3 = await request(app).get(`/api/items/${floatId}`).set('Authorization', `Bearer ${token}`);
+    expect(after3.body.quantity.value).toBe(0);
+
+    const r4 = await request(app)
+      .post('/api/logs')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ itemId: floatId, type: 'consumed', quantity: { value: 0.1, unit: 'kg' } });
+    expect(r4.status).toBe(409);
+  });
+
   it('concurrent overdraft: only one of two racing logs succeeds', async () => {
     // Create a fresh item with exactly 100g
     const itemRes = await request(app)

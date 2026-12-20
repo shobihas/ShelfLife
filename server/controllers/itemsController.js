@@ -19,7 +19,7 @@ async function listItems(req, res, next) {
     const { category, status } = req.query;
     const expiringSoonDays = await getExpiringSoonDays(req.userId);
 
-    const filter = { userId: req.userId, isDeleted: false };
+    const filter = { userId: req.userId, isDeleted: false, 'quantity.value': { $gt: 0 } };
     if (category) filter.category = category;
 
     const items = await Item.find(filter).sort({ expiryDate: 1 });
@@ -82,7 +82,7 @@ async function updateItem(req, res, next) {
     const item = await Item.findOneAndUpdate(
       { _id: req.params.id, userId: req.userId, isDeleted: false },
       updates,
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!item) return res.status(404).json({ error: 'Item not found' });
     res.json(attachStatus(item, expiringSoonDays));
@@ -97,7 +97,7 @@ async function deleteItem(req, res, next) {
     const item = await Item.findOneAndUpdate(
       { _id: req.params.id, userId: req.userId, isDeleted: false },
       { isDeleted: true },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!item) return res.status(404).json({ error: 'Item not found' });
     res.json({ message: 'Item deleted' });

@@ -15,7 +15,7 @@ export default function Inventory() {
   const [filterStatus, setFilterStatus] = useState('');
   const [showItemForm, setShowItemForm] = useState(false);
   const [editItem, setEditItem] = useState(null);
-  const [logItem, setLogItem] = useState(null);
+  const [logItemId, setLogItemId] = useState(null);
   const [error, setError] = useState('');
 
   const fetchItems = useCallback(async () => {
@@ -41,6 +41,9 @@ export default function Inventory() {
     fetchItems();
   }
 
+  const logItem = items.find(i => i._id === logItemId) ?? null;
+  const filtersActive = filterCategory !== '' || filterStatus !== '';
+
   return (
     <div>
       <div className={styles.header}>
@@ -61,7 +64,18 @@ export default function Inventory() {
 
       {error && <p className={styles.error}>{error}</p>}
       {loading ? <p>Loading…</p> : (
-        items.length === 0 ? <p className={styles.empty}>No items found.</p> : (
+        items.length === 0 ? (
+          filtersActive ? (
+            <p className={styles.empty}>No items match your filters.</p>
+          ) : (
+            <div className={styles.emptyState}>
+              <p className={styles.empty}>No items yet.</p>
+              <button className={styles.addBtn} onClick={() => { setEditItem(null); setShowItemForm(true); }}>
+                Add your first item
+              </button>
+            </div>
+          )
+        ) : (
           <div className={styles.grid}>
             {items.map(item => (
               <div key={item._id} className={styles.card}>
@@ -71,11 +85,11 @@ export default function Inventory() {
                 </div>
                 <p className={styles.meta}>
                   {item.category} · {item.quantity.value} {item.quantity.unit}
-                  {item.pricePerUnit != null && ` · $${item.pricePerUnit.toFixed(2)}/unit`}
+                  {item.pricePerUnit != null && ` · $${item.pricePerUnit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 })}/${item.quantity.unit}`}
                 </p>
                 <p className={styles.meta}>Expires: {item.expiryDate.slice(0, 10)}</p>
                 <div className={styles.actions}>
-                  <button onClick={() => setLogItem(item)}>Log</button>
+                  <button onClick={() => setLogItemId(item._id)}>Log</button>
                   <button onClick={() => { setEditItem(item); setShowItemForm(true); }}>Edit</button>
                   <button className={styles.deleteBtn} onClick={() => handleDelete(item._id)}>Delete</button>
                 </div>
@@ -96,8 +110,9 @@ export default function Inventory() {
       {logItem && (
         <LogForm
           item={logItem}
-          onClose={() => setLogItem(null)}
-          onSaved={() => { setLogItem(null); fetchItems(); }}
+          onClose={() => setLogItemId(null)}
+          onSaved={() => { setLogItemId(null); fetchItems(); }}
+          onConflict={() => fetchItems()}
         />
       )}
     </div>

@@ -13,8 +13,11 @@ async function createLog(req, res, next) {
     if (!['consumed', 'wasted'].includes(type)) {
       return res.status(400).json({ error: 'type must be consumed or wasted' });
     }
-    if (typeof quantity.value !== 'number' || quantity.value <= 0) {
-      return res.status(400).json({ error: 'quantity.value must be a positive number' });
+    // Number.isFinite rejects NaN, Infinity, and non-number types (strings, etc.)
+    // without coercion, which is important because Mongoose does not cast values
+    // inside aggregation pipeline updates.
+    if (!Number.isFinite(quantity.value) || quantity.value < 0.001) {
+      return res.status(400).json({ error: 'quantity.value must be a finite number >= 0.001' });
     }
 
     // Fetch current item to validate unit and check remaining quantity
@@ -28,16 +31,25 @@ async function createLog(req, res, next) {
       });
     }
 
-    // Atomic decrement — guard prevents overdraft and concurrent race
+    // Atomic decrement — 1e-9 epsilon absorbs IEEE 754 drift from prior $inc ops
+    // without allowing a real overdraft (MongoDB serialises each findOneAndUpdate).
+    // The aggregation pipeline update rounds to 9 d.p. and clamps to 0 so float
+    // errors do not accumulate across sequential logs.
     const updated = await Item.findOneAndUpdate(
       {
         _id: itemId,
         userId: req.userId,
         isDeleted: false,
-        'quantity.value': { $gte: quantity.value },
+        'quantity.value': { $gte: quantity.value - 1e-9 },
       },
-      { $inc: { 'quantity.value': -quantity.value } },
-      { new: true }
+      [{
+        $set: {
+          'quantity.value': {
+            $max: [0, { $round: [{ $subtract: ['$quantity.value', quantity.value] }, 9] }],
+          },
+        },
+      }],
+      { returnDocument: 'after', updatePipeline: true }
     );
 
     if (!updated) {
