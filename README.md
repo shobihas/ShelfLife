@@ -15,7 +15,6 @@ A MERN-stack app that helps households and small grocery stores track food inven
 - **Mobile responsive** — All pages respond at 600 px with stacking layouts and horizontally scrollable tables.
 
 ## Stack
-
 | Layer | Technology |
 |---|---|
 | Frontend | React 18, Vite 8, React Router v7, CSS Modules |
@@ -64,9 +63,11 @@ ShelfLife/
 | POST | `/api/auth/login` | Sign in, receive JWT |
 | GET | `/api/items` | List items (filter: category, status) |
 | POST | `/api/items` | Create item |
+| GET | `/api/items/:id` | Get one item |
 | PATCH | `/api/items/:id` | Update item |
 | DELETE | `/api/items/:id` | Soft-delete item |
 | POST | `/api/logs` | Log consumption or waste (atomic qty decrement) |
+| GET | `/api/logs` | List logs (filter: type, category, startDate, endDate) |
 | GET | `/api/reports/waste` | Waste report (filter: startDate, endDate, category) |
 | GET | `/api/dashboard` | Dashboard summary (filter: startDate, endDate) |
 | GET | `/api/notifications` | List notifications (filter: read) |
@@ -138,17 +139,31 @@ npm test --prefix server
 
 Tests use `mongodb-memory-server` — no external MongoDB required. The suite covers auth, items (including concurrent overdraft), logs, notifications (including cron idempotency), reports, and seed correctness (dashboard totals and bystander isolation).
 
-<!-- SCREENSHOT: Login page -->
+## Screenshots
 
-<!-- SCREENSHOT: Inventory page — card grid with status badges -->
+### Login
 
-<!-- SCREENSHOT: Dashboard — four stat cards -->
+![Login page](docs/screenshots/login.png)
 
-<!-- SCREENSHOT: Reports — waste table by category and unit -->
+### Inventory
 
-<!-- SCREENSHOT: Notifications — unread items highlighted -->
+![Inventory with expiry status badges](docs/screenshots/Inventory.png)
 
-<!-- SCREENSHOT: Settings — expiring-soon threshold input -->
+### Dashboard
+
+![Dashboard showing food saved, wasted, save rate and rescued](docs/screenshots/dashboard.png)
+
+### Waste report
+
+![Waste report by category and unit](docs/screenshots/reports.png)
+
+### Notifications
+
+![Expiry notifications](docs/screenshots/notifications.png)
+
+### Settings
+
+![Settings page with the expiring-soon threshold](docs/screenshots/settings.png)
 
 ## Known limitations
 
@@ -157,5 +172,48 @@ Tests use `mongodb-memory-server` — no external MongoDB required. The suite co
 - The expiry-status threshold is per account, not per item.
 - Quantities use a fixed unit enum; free-text units are not supported.
 - The seed script connects to the real `MONGO_URI`; a `NODE_ENV=production` guard is the only safety net against pointing it at a production database.
+- Expiry dates and "today" use UTC, so a status can change a few hours before or after local midnight.
+- The React pages were tested manually; only the API has automated tests.
+- `npm audit` still reports moderate issues in Jest and node-cron dependencies.
 
-<!-- CODE0: Add your Code0 experience notes here -->
+## AI development experience
+
+I used the Code0 (CodeZero) VS Code extension to plan, build, test and debug ShelfLife. I also used Claude for guidance: it suggested prompts, reviewed Code0's plans and fixes, fixed one test setup problem itself, and helped write this section.
+
+### 1. Planning the application
+
+- **How Code0 helped:** It asked about login, units, notifications and how to measure "food saved", then produced a plan split into phases.
+- **What was checked:** The plan was reviewed before approval. The review found that the demo data used total prices where the app expects a price per unit, so 500 g of yoghurt would have been worth $1,500.
+- **Outcome:** The plan was corrected before the demo data was written, and all 23 tasks were completed.
+
+![Code0 completion plan](docs/screenshots/code0-plan.png)
+
+### 2. Fixing failing seed tests
+
+- **How Code0 helped:** When I ran the test suite, all 5 new seed tests failed. Code0 found that the seed code set `password`, but the `User` model expects `passwordHash`.
+- **What I verified:** I asked for an extra test proving the demo password is stored as a hash, then compared the live dashboard with the expected totals.
+- **Outcome:** All 63 tests passed, and the dashboard matched: $3.15 saved, $8.75 wasted and a 26.5% save rate.
+
+![Prompt with the failing tests](docs/screenshots/code0-bugfix-prompt.png)
+
+![Code0's root cause and proposed fix](docs/screenshots/code0-bugfix.png)
+
+### 3. Fixing the price display
+
+- **How Code0 helped:** Frozen peas at $0.004/g were shown as $0.00. Code0 traced this to `toFixed(2)`.
+- **What I verified:** I confirmed the bug in the browser. Code0's first fix would have shown $2.50 as $2.5, so it was rejected and replaced.
+- **Outcome:** Small prices ($0.004/g) and normal prices ($2.50/kg) both display correctly.
+
+### 4. Fixing decimal quantities
+
+- **How Code0 helped:** After logging 0.1 kg twice from 0.3 kg, the app showed 0.09999999999999998 kg and would not accept the last 0.1. Code0 explained the rounding problem and proposed a fix that keeps the update atomic.
+- **What I verified:** I reproduced the bug in the browser, asked for stricter validation and more tests, and repeated the steps with a new item.
+- **Outcome:** The new item showed exactly 0.1 kg, and all 68 tests passed.
+
+![Rice before the fix (left) and after the fix (right)](docs/screenshots/rice-before-after.png)
+
+### 5. Upgrading Mongoose
+
+- **How Code0 helped:** `npm audit` reported a critical issue in the MongoDB driver, so Code0 updated the code for Mongoose 9.
+- **What was checked:** Code0 said pipeline updates needed no change. The official migration guide says they throw an error without `updatePipeline: true`, so the plan was corrected.
+- **Outcome:** The tests then hung, and Code0 could not find the cause. Claude traced it to how the new driver loads a module under Jest and fixed the test helper. All 68 tests pass and no critical issues remain.
