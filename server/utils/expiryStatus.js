@@ -10,11 +10,12 @@ const { toUtcMidnight } = require('./dateUtils');
  *
  * @param {Date|string} expiryDate
  * @param {number} expiringSoonDays  (default 3)
+ * @param {Date|string|null} referenceDate  Optional. When provided, used as "today" instead of new Date(). Useful for computing historical status.
  * @returns {'fresh'|'expiring_soon'|'expired'}
  */
-function computeStatus(expiryDate, expiringSoonDays = 3) {
+function computeStatus(expiryDate, expiringSoonDays = 3, referenceDate = null) {
   const expiry = toUtcMidnight(expiryDate);
-  const today = toUtcMidnight(new Date());
+  const today = toUtcMidnight(referenceDate ?? new Date());
   const threshold = new Date(today.getTime() + expiringSoonDays * 24 * 60 * 60 * 1000);
 
   if (expiry < today) return 'expired';

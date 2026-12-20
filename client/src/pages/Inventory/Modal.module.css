@@ -10,3 +10,4 @@
 .btns button { flex: 1; padding: 0.5rem; border-radius: 4px; border: 1px solid #ccc; cursor: pointer; }
 .btns button:first-child { background: #1a7a4a; color: #fff; border-color: #1a7a4a; }
 .error { color: #c53030; font-size: 0.875rem; background: #fff5f5; padding: 0.5rem; border-radius: 4px; }
+.warning { color: #744210; font-size: 0.875rem; background: #fffbeb; border: 1px solid #f6e05e; padding: 0.5rem; border-radius: 4px; margin: 0; }

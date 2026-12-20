@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import client from '../../api/client';
+import { useNotifications } from '../../context/NotificationContext';
 import styles from './Notifications.module.css';
 
 export default function Notifications() {
+  const { refreshUnread } = useNotifications();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -24,11 +26,13 @@ export default function Notifications() {
   async function markOneRead(id) {
     await client.patch(`/notifications/${id}/read`);
     setNotifications(prev => prev.map(n => n._id === id ? { ...n, read: true } : n));
+    refreshUnread();
   }
 
   async function markAllRead() {
     await client.patch('/notifications/read-all');
     setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    refreshUnread();
   }
 
   const unreadCount = notifications.filter(n => !n.read).length;

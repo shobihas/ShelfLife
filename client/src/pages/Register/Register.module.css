@@ -10,3 +10,7 @@
 .error { color: #c53030; font-size: 0.875rem; background: #fff5f5; padding: 0.5rem; border-radius: 4px; }
 .switch { text-align: center; font-size: 0.875rem; color: #555; }
 .switch a { color: #1a7a4a; }
+
+@media (max-width: 600px) {
+  .page { padding: 1rem; align-items: flex-start; padding-top: 2rem; }
+}

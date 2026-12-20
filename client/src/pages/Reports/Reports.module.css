@@ -8,3 +8,9 @@
 .note { margin-top: 1rem; font-size: 0.875rem; color: #744210; background: #fefcbf; padding: 0.5rem 0.75rem; border-radius: 4px; }
 .error { color: #c53030; }
 .empty { color: #718096; }
+.tableWrapper { overflow-x: auto; }
+
+@media (max-width: 600px) {
+  .filters { flex-direction: column; }
+  .filters label { width: 100%; }
+}

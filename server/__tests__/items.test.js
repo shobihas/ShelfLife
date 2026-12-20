@@ -213,6 +213,32 @@ describe('PATCH /api/items/:id', () => {
   });
 });
 
+describe('zero-quantity items', () => {
+  it('item with quantity 0 is hidden from GET /api/items', async () => {
+    const expiryDate = (() => {
+      const d = new Date();
+      d.setUTCDate(d.getUTCDate() + 10);
+      return d.toISOString().slice(0, 10);
+    })();
+    const r = await request(app)
+      .post('/api/items')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'FinishedItem', category: 'other', quantity: { value: 1, unit: 'pcs' }, expiryDate });
+    const id = r.body._id;
+
+    // Log all of it
+    await request(app)
+      .post('/api/logs')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ itemId: id, type: 'consumed', quantity: { value: 1, unit: 'pcs' } });
+
+    const list = await request(app)
+      .get('/api/items')
+      .set('Authorization', `Bearer ${token}`);
+    expect(list.body.find(i => i._id === id)).toBeUndefined();
+  });
+});
+
 describe('DELETE /api/items/:id', () => {
   let itemId;
 

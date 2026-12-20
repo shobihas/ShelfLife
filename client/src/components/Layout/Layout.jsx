@@ -24,6 +24,7 @@ export default function Layout() {
           <NavLink to="/notifications" className={({ isActive }) => isActive ? styles.active : ''}>
             <NotificationBell />
           </NavLink>
+          <NavLink to="/settings" className={({ isActive }) => isActive ? styles.active : ''}>Settings</NavLink>
         </div>
         <button onClick={handleLogout} className={styles.logoutBtn}>Log out</button>
       </nav>

@@ -19,7 +19,7 @@ async function listItems(req, res, next) {
     const { category, status } = req.query;
     const expiringSoonDays = await getExpiringSoonDays(req.userId);
 
-    const filter = { userId: req.userId, isDeleted: false };
+    const filter = { userId: req.userId, isDeleted: false, 'quantity.value': { $gt: 0 } };
     if (category) filter.category = category;
 
     const items = await Item.find(filter).sort({ expiryDate: 1 });

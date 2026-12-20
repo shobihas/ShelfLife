@@ -1,20 +1,16 @@
-import React, { useEffect, useState } from 'react';
-import client from '../../api/client';
+import React, { useEffect } from 'react';
+import { useNotifications } from '../../context/NotificationContext';
 import styles from './NotificationBell.module.css';
 
 export default function NotificationBell() {
-  const [unread, setUnread] = useState(0);
+  const { unreadCount, refreshUnread } = useNotifications();
 
-  useEffect(() => {
-    client.get('/notifications?read=false')
-      .then(r => setUnread(r.data.length))
-      .catch(() => {});
-  }, []);
+  useEffect(() => { refreshUnread(); }, [refreshUnread]);
 
   return (
     <span className={styles.bell}>
       🔔
-      {unread > 0 && <span className={styles.badge}>{unread}</span>}
+      {unreadCount > 0 && <span className={styles.badge}>{unreadCount}</span>}
     </span>
   );
 }

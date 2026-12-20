@@ -12,3 +12,9 @@
 .rescued { background: #fefcbf; color: #744210; }
 .note { font-size: 0.875rem; color: #744210; background: #fefcbf; padding: 0.5rem 0.75rem; border-radius: 4px; }
 .error { color: #c53030; }
+
+@media (max-width: 600px) {
+  .filters { flex-direction: column; }
+  .filters label { width: 100%; }
+  .cards { grid-template-columns: 1fr; }
+}
